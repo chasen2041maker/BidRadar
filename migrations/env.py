@@ -2,6 +2,14 @@
 
 数据库地址和 API 进程读同一份配置（BIDRADAR_DATABASE_URL 或 .env），迁移和应用不会连到两个不同的库。
 测试通过 config.attributes["database_url"] 传入测试库的地址。
+
+注意：alembic.ini 必须只含 ASCII 字符，因为 Alembic 和 logging.config.fileConfig 用系统的 locale 编码读它，
+在 Windows（GBK / cp1252）下写中文会报 UnicodeDecodeError。
+
+常用命令（在仓库根目录运行）：
+    uv run alembic upgrade head                                     升到最新版本
+    uv run alembic revision --autogenerate --rev-id 0007 -m "..."   按 tables.py 的改动生成新迁移
+    uv run alembic check                                            检查 tables.py 和迁移是否一致
 """
 
 from logging.config import fileConfig

@@ -15,11 +15,17 @@ from bidradar.modules.catalog import service as catalog_service
 from bidradar.modules.ingestion import archive
 from bidradar.modules.ingestion.cli import main as cli_main
 
-SESSION = None
+GET_SESSION = None
+
+
+def _session():
+    if GET_SESSION is None:
+        raise RuntimeError("legacy_session 夹具未启用")
+    return GET_SESSION()
 
 
 def Store(root):  # noqa: N802 —— 保持旧测试里的名字
-    return archive.Store(SESSION, BlobStore(Path(root) / "blobs"))
+    return archive.Store(_session(), BlobStore(Path(root) / "blobs"))
 
 
 def main(argv):
@@ -28,7 +34,7 @@ def main(argv):
     data_dir = Path(".bidradar-data")
     if argv[:1] == ["--store"]:
         data_dir, argv = Path(argv[1]), argv[2:]
-    return cli_main(argv, data_dir=data_dir, session=SESSION)
+    return cli_main(argv, data_dir=data_dir, session=_session())
 
 
 def _value_error(function):
@@ -47,7 +53,7 @@ class Catalog:
     """旧版 services/catalog/store.py 的 Catalog 接口，转到 v2 的 catalog.service。"""
 
     def __init__(self, root=None, *, read_only=False):
-        self.session = SESSION
+        self.session = _session()
 
     def close(self):
         pass
